@@ -7,7 +7,7 @@
     "description": "매일 쿠팡 가격을 기록해서, 지금이 싼 가격인지 알려드려요.",
     "url": "https://ssau.store",
     "domain": "ssau.store",
-    "base": "",
+    "base": "/ssau-site",
     "verify": {
       "google": "",
       "naver": ""

@@ -40,7 +40,7 @@
       - A 레코드 `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
       - CNAME `www` → `<아이디>.github.io`
    3. DNS가 바뀐 뒤 GitHub Pages에서 **Enforce HTTPS**를 체크해요. 반영까지 최대 하루가 걸릴 수 있어요.
-   4. `site.base`는 다시 `""`로 돌려놔요.
+   4. `config.json`의 `site.base`를 다시 `""`로 돌려놔요. (지금은 미리보기 주소용 `"/ssau-site"`)
 5. **검색엔진 등록:** 구글 서치콘솔과 네이버 서치어드바이저에 사이트를 등록해요.
    - 소유 확인 코드는 `config.json`의 `site.verify.google`, `site.verify.naver`에 넣어요.
    - `https://ssau.store/sitemap.xml`을 제출해요.
