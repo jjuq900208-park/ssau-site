@@ -1,0 +1,33 @@
+{
+  "site": {
+    "name": "싸유",
+    "title": "싸유(SSAU) - 쿠팡 인기상품·특가 모음",
+    "tagline": "좋은 상품을 골라, 싸유",
+    "headline": "좋은 상품은 싸게 사유!",
+    "description": "쿠팡에서 지금 많이 팔리는 인기상품과 할인율 높은 특가를 카테고리별로 모았어요.",
+    "url": "https://ssau.store"
+  },
+  "subId": "ssau",
+  "topSellers": 12,
+  "topDeals": 12,
+  "goldbox": true,
+  "categories": [
+    {"id": "digital", "name": "가전·디지털", "sources": [{"best": 1016}]},
+    {"id": "fridge",  "name": "냉장고",     "group": "대형가전", "sources": [{"search": "냉장고"}]},
+    {"id": "aircon",  "name": "에어컨",     "group": "대형가전", "sources": [{"search": "에어컨"}]},
+    {"id": "laptop",  "name": "노트북",     "group": "대형가전", "sources": [{"search": "노트북"}]},
+    {"id": "desktop", "name": "데스크탑 PC", "group": "대형가전", "sources": [{"search": "데스크탑 PC"}]},
+    {"id": "living",  "name": "생활용품",   "sources": [{"best": 1014}]},
+    {"id": "food",    "name": "식품",       "sources": [{"best": 1012}]},
+    {"id": "kitchen", "name": "주방용품",   "sources": [{"best": 1013}]},
+    {"id": "beauty",  "name": "뷰티",       "sources": [{"best": 1010}]},
+    {"id": "sports",  "name": "스포츠·레저", "sources": [{"best": 1017}]},
+    {"id": "fashion", "name": "패션의류",   "sources": [{"best": 1001}, {"best": 1002}]},
+    {"id": "pet",     "name": "반려동물",   "sources": [{"best": 1029}]},
+    {"id": "baby",    "name": "출산·유아",  "sources": [{"best": 1011}]},
+    {"id": "car",     "name": "자동차용품", "sources": [{"best": 1018}]},
+    {"id": "health",  "name": "헬스·건강식품", "sources": [{"best": 1024}]},
+    {"id": "interior","name": "홈인테리어", "sources": [{"best": 1015}]}
+  ],
+  "perCategory": 20
+}

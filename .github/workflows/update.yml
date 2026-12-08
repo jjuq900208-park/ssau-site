@@ -1,0 +1,31 @@
+# 매일 아침 쿠팡 파트너스 API로 상품을 새로 받아 GitHub Pages에 올립니다.
+# 저장소 Settings > Secrets and variables > Actions 에 아래 값을 넣어 주세요.
+#   COUPANG_ACCESS_KEY, COUPANG_SECRET_KEY  (Secrets)
+# Settings > Pages > Source 는 "GitHub Actions" 로 설정합니다.
+name: update-products
+on:
+  schedule:
+    - cron: "47 22 * * *"   # 한국시간 오전 7:47 (골드박스 7:30 갱신 직후)
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Build
+        env:
+          COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
+          COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
+        run: python -m ssau.build --data-url "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/products.json"
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: deploy
+        uses: actions/deploy-pages@v4
