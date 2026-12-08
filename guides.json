@@ -1,39 +1,357 @@
 {
-  "_설명": "구매 가이드·시즌 기획 목록. search: 쿠팡 검색어(하루 1번 갱신, 결과는 저장해 둠), include: 상품명에 하나라도 있어야 함, exclude: 있으면 제외, minPrice/maxPrice: 가격 범위, sort: value(가격 판정 좋은 순→싼 순) | price(싼 순) | rank(쿠팡 순위), picks: 보여줄 개수, notes: {상품ID: 직접 쓴 추천 이유}",
-  "season": {"slug": "winter", "label": "❄️ 겨울가전", "kicker": "12월 시즌 기획", "title": "겨울가전, 지금 사도 될까?",
-             "intro": "전기요·온수매트·히터·가습기 가격 흐름을 한 번에 확인하세요."},
-  "guides": [
-    {"slug": "winter", "kind": "season", "emoji": "❄️", "title": "겨울가전, 지금 사도 될까?",
-     "summary": "전기요·온수매트·히터·가습기 가격 판정",
-     "intro": "겨울 필수 가전을 종류별로 모아, 매일 기록한 쿠팡 가격으로 지금 사기 좋은 상품부터 보여드려요.",
-     "sections": [
-       {"title": "전기요", "search": "전기요", "include": ["전기요", "전기 요", "전기매트"], "exclude": ["커버", "패드만"]},
-       {"title": "온수매트", "search": "온수매트", "include": ["온수매트", "온수 매트"]},
-       {"title": "전기히터", "search": "전기히터", "include": ["히터", "온풍기"]},
-       {"title": "가습기", "search": "가습기", "include": ["가습기"], "exclude": ["필터", "세정제"]}
-     ], "picks": 4, "sort": "value"},
-    {"slug": "aircon-6py", "kind": "guide", "emoji": "🌀", "title": "6평 벽걸이 에어컨 가성비 TOP5",
-     "summary": "원룸·작은 방용 6평형만 모아 가격 비교",
-     "intro": "원룸이나 작은 방에 맞는 6평형(5.7평형 포함) 벽걸이 에어컨만 골라, 매일 기록한 쿠팡 가격으로 비교했어요. 설치비 포함 여부는 상품명을 꼭 확인하세요.",
-     "criteria": ["벽걸이", "6평형(5.7평 포함)", "가격 기록 기준"],
-     "search": "6평 벽걸이 에어컨", "include": ["6평", "5.7평", "18.7"], "exclude": ["2in1", "멀티", "스탠드"],
-     "picks": 5, "sort": "value"},
-    {"slug": "laptop-under-100", "kind": "guide", "emoji": "💻", "title": "100만원 이하 노트북 TOP5",
-     "summary": "대학생·사무용, 100만원 이하만",
-     "intro": "100만원 이하 노트북만 모아 가격 판정이 좋은 순서로 골랐어요.",
-     "criteria": ["100만원 이하", "가격 기록 기준"],
-     "search": "가성비 노트북", "include": ["노트북", "갤럭시북", "그램", "맥북"], "exclude": ["파우치", "거치대", "키스킨", "가방"],
-     "maxPrice": 1000000, "picks": 5, "sort": "value"},
-    {"slug": "fridge-sbs", "kind": "guide", "emoji": "🧊", "title": "양문형 냉장고 TOP5",
-     "summary": "양문형·4도어 냉장고 가격 비교",
-     "intro": "양문형·4도어 냉장고를 모아 지금 가격이 싼 상품부터 보여드려요.",
-     "criteria": ["양문형·4도어", "가격 기록 기준"],
-     "search": "양문형 냉장고", "include": ["양문형", "4도어"], "exclude": ["김치냉장고", "업소용"],
-     "picks": 5, "sort": "value"},
-    {"slug": "christmas-gift", "kind": "guide", "emoji": "🎄", "title": "크리스마스 선물 가격 판정",
-     "summary": "선물용 인기 상품, 지금 싼지 확인",
-     "intro": "크리스마스 선물로 많이 찾는 상품을 모아, 지금 가격이 싼지 함께 보여드려요.",
-     "criteria": ["선물용", "가격 기록 기준"],
-     "search": "크리스마스 선물", "include": [], "picks": 8, "sort": "value"}
-  ]
+ "_설명": "구매 가이드·시즌 기획 목록. search: 쿠팡 검색어(하루 1번 갱신, 결과는 저장해 둠), include: 상품명에 하나라도 있어야 함, includeAll: 전부 있어야 함, exclude: 있으면 제외, minPrice/maxPrice: 가격 범위, sort: value(가격 판정 좋은 순→싼 순) | price(싼 순) | rank(쿠팡 순위), picks: 보여줄 개수, notes: {상품ID: 직접 쓴 추천 이유}",
+ "season": {
+  "slug": "winter",
+  "label": "❄️ 겨울가전",
+  "kicker": "12월 시즌 기획",
+  "title": "겨울가전, 지금 사도 될까?",
+  "intro": "전기요·온수매트·히터·가습기 가격 흐름을 한 번에 확인하세요."
+ },
+ "guides": [
+  {
+   "slug": "winter",
+   "kind": "season",
+   "emoji": "❄️",
+   "title": "겨울가전, 지금 사도 될까?",
+   "summary": "전기요·온수매트·히터·가습기 가격 판정",
+   "intro": "겨울 필수 가전을 종류별로 모아, 매일 기록한 쿠팡 가격으로 지금 사기 좋은 상품부터 보여드려요.",
+   "sections": [
+    {
+     "title": "전기요",
+     "search": "전기요",
+     "include": [
+      "전기요",
+      "전기 요",
+      "전기매트"
+     ],
+     "exclude": [
+      "커버",
+      "패드만"
+     ]
+    },
+    {
+     "title": "온수매트",
+     "search": "온수매트",
+     "include": [
+      "온수매트",
+      "온수 매트"
+     ]
+    },
+    {
+     "title": "전기히터",
+     "search": "전기히터",
+     "include": [
+      "히터",
+      "온풍기"
+     ]
+    },
+    {
+     "title": "가습기",
+     "search": "가습기",
+     "include": [
+      "가습기"
+     ],
+     "exclude": [
+      "필터",
+      "세정제"
+     ]
+    }
+   ],
+   "picks": 4,
+   "sort": "value"
+  },
+  {
+   "slug": "aircon-6py",
+   "kind": "guide",
+   "emoji": "🌀",
+   "title": "6평 벽걸이 에어컨 가성비 TOP5",
+   "summary": "원룸·작은 방용 6평형만 모아 가격 비교",
+   "intro": "원룸이나 작은 방에 맞는 6평형(5.7평형 포함) 벽걸이 에어컨만 골라, 매일 기록한 쿠팡 가격으로 비교했어요. 설치비 포함 여부는 상품명을 꼭 확인하세요.",
+   "criteria": [
+    "벽걸이",
+    "6평형(5.7평 포함)",
+    "가격 기록 기준"
+   ],
+   "search": "6평 벽걸이 에어컨",
+   "include": [
+    "6평",
+    "5.7평",
+    "18.7"
+   ],
+   "exclude": [
+    "2in1",
+    "멀티",
+    "스탠드"
+   ],
+   "picks": 5,
+   "sort": "value"
+  },
+  {
+   "slug": "laptop-under-100",
+   "kind": "guide",
+   "emoji": "💻",
+   "title": "100만원 이하 노트북 TOP5",
+   "summary": "대학생·사무용, 100만원 이하만",
+   "intro": "100만원 이하 노트북만 모아 가격 판정이 좋은 순서로 골랐어요.",
+   "criteria": [
+    "100만원 이하",
+    "가격 기록 기준"
+   ],
+   "search": "가성비 노트북",
+   "include": [
+    "노트북",
+    "갤럭시북",
+    "그램",
+    "맥북"
+   ],
+   "exclude": [
+    "파우치",
+    "거치대",
+    "키스킨",
+    "가방"
+   ],
+   "maxPrice": 1000000,
+   "picks": 5,
+   "sort": "value"
+  },
+  {
+   "slug": "fridge-sbs",
+   "kind": "guide",
+   "emoji": "🧊",
+   "title": "양문형 냉장고 TOP5",
+   "summary": "양문형·4도어 냉장고 가격 비교",
+   "intro": "양문형·4도어 냉장고를 모아 지금 가격이 싼 상품부터 보여드려요.",
+   "criteria": [
+    "양문형·4도어",
+    "가격 기록 기준"
+   ],
+   "search": "양문형 냉장고",
+   "include": [
+    "양문형",
+    "4도어"
+   ],
+   "exclude": [
+    "김치냉장고",
+    "업소용"
+   ],
+   "picks": 5,
+   "sort": "value"
+  },
+  {
+   "slug": "christmas-gift",
+   "kind": "guide",
+   "emoji": "🎄",
+   "title": "크리스마스 선물 가격 판정",
+   "summary": "선물용 인기 상품, 지금 싼지 확인",
+   "intro": "크리스마스 선물로 많이 찾는 상품을 모아, 지금 가격이 싼지 함께 보여드려요.",
+   "criteria": [
+    "선물용",
+    "가격 기록 기준"
+   ],
+   "search": "크리스마스 선물",
+   "include": [],
+   "picks": 8,
+   "sort": "value"
+  },
+  {
+   "slug": "robot-vacuum",
+   "kind": "guide",
+   "emoji": "🤖",
+   "title": "로봇청소기 가성비 TOP5",
+   "summary": "물걸레 겸용 포함, 지금 싼 순서",
+   "intro": "로봇청소기 본체만 모아(소모품 제외) 매일 기록한 쿠팡 가격으로 지금 사기 좋은 순서대로 보여드려요.",
+   "criteria": [
+    "본체만",
+    "가격 기록 기준"
+   ],
+   "search": "로봇청소기",
+   "include": [
+    "로봇청소기"
+   ],
+   "exclude": [
+    "필터",
+    "브러시",
+    "소모품",
+    "교체",
+    "호환",
+    "리필",
+    "부품"
+   ],
+   "picks": 5,
+   "sort": "value"
+  },
+  {
+   "slug": "airfryer",
+   "kind": "guide",
+   "emoji": "🍳",
+   "title": "에어프라이어 TOP5",
+   "summary": "오븐형·바스켓형 가격 판정",
+   "intro": "에어프라이어 본체만 모아 가격 판정이 좋은 순서로 골랐어요.",
+   "criteria": [
+    "본체만",
+    "가격 기록 기준"
+   ],
+   "search": "에어프라이어",
+   "include": [
+    "에어프라이어"
+   ],
+   "exclude": [
+    "종이",
+    "호일",
+    "용기",
+    "받침",
+    "트레이",
+    "호환",
+    "내솥",
+    "패드"
+   ],
+   "picks": 5,
+   "sort": "value"
+  },
+  {
+   "slug": "cordless-vacuum",
+   "kind": "guide",
+   "emoji": "🧹",
+   "title": "무선청소기 TOP5",
+   "summary": "스틱형 무선청소기 가격 비교",
+   "intro": "무선(스틱형) 청소기 본체만 모아 지금 가격이 싼 상품부터 보여드려요.",
+   "criteria": [
+    "무선 본체",
+    "가격 기록 기준"
+   ],
+   "search": "무선청소기",
+   "include": [
+    "무선청소기",
+    "무선 청소기",
+    "스틱청소기"
+   ],
+   "exclude": [
+    "필터",
+    "배터리",
+    "호환",
+    "거치대",
+    "로봇",
+    "브러시",
+    "헤드"
+   ],
+   "picks": 5,
+   "sort": "value"
+  },
+  {
+   "slug": "air-purifier",
+   "kind": "guide",
+   "emoji": "🌬️",
+   "title": "공기청정기 TOP5",
+   "summary": "겨울철 실내 공기, 가격 판정",
+   "intro": "공기청정기 본체만 모아(필터 제외) 매일 기록한 가격으로 비교했어요.",
+   "criteria": [
+    "본체만",
+    "가격 기록 기준"
+   ],
+   "search": "공기청정기",
+   "include": [
+    "공기청정기"
+   ],
+   "exclude": [
+    "필터",
+    "호환",
+    "교체"
+   ],
+   "picks": 5,
+   "sort": "value"
+  },
+  {
+   "slug": "wireless-earbuds",
+   "kind": "guide",
+   "emoji": "🎧",
+   "title": "무선 이어폰 TOP5",
+   "summary": "블루투스 이어폰 가격 판정",
+   "intro": "블루투스 무선 이어폰만 모아 지금 사기 좋은 순서로 보여드려요.",
+   "criteria": [
+    "블루투스",
+    "가격 기록 기준"
+   ],
+   "search": "블루투스 이어폰",
+   "include": [
+    "이어폰",
+    "버즈",
+    "에어팟"
+   ],
+   "exclude": [
+    "케이스",
+    "이어팁",
+    "스트랩",
+    "커버",
+    "폼팁",
+    "보호필름"
+   ],
+   "picks": 5,
+   "sort": "value"
+  },
+  {
+   "slug": "monitor-27",
+   "kind": "guide",
+   "emoji": "🖥️",
+   "title": "27인치 모니터 TOP5",
+   "summary": "재택·게이밍용 27인치",
+   "intro": "27인치 모니터만 모아(모니터암·받침 제외) 가격 판정이 좋은 순서로 골랐어요.",
+   "criteria": [
+    "27인치",
+    "가격 기록 기준"
+   ],
+   "search": "27인치 모니터",
+   "includeAll": [
+    "모니터"
+   ],
+   "include": [
+    "27인치",
+    "27형",
+    "68cm",
+    "68.6cm",
+    "27\""
+   ],
+   "exclude": [
+    "암",
+    "받침",
+    "거치대",
+    "필름",
+    "본체"
+   ],
+   "picks": 5,
+   "sort": "value"
+  },
+  {
+   "slug": "parents-gift",
+   "kind": "guide",
+   "emoji": "🎁",
+   "title": "연말·설 부모님 선물",
+   "summary": "부모님 선물 인기 상품, 지금 싼지 확인",
+   "intro": "부모님 선물로 많이 찾는 상품을 모아 지금 가격이 싼지 함께 보여드려요.",
+   "criteria": [
+    "선물용",
+    "가격 기록 기준"
+   ],
+   "search": "부모님 선물",
+   "include": [],
+   "picks": 8,
+   "sort": "value"
+  },
+  {
+   "slug": "gift-under-30k",
+   "kind": "guide",
+   "emoji": "🎀",
+   "title": "3만원 이하 연말 선물세트",
+   "summary": "부담 없는 선물세트만",
+   "intro": "3만원 이하 선물세트만 모았어요. 회사·지인 연말 선물로 고르기 좋아요.",
+   "criteria": [
+    "3만원 이하",
+    "선물세트"
+   ],
+   "search": "선물세트",
+   "include": [],
+   "maxPrice": 30000,
+   "picks": 8,
+   "sort": "value"
+  }
+ ]
 }

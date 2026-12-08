@@ -5,6 +5,7 @@ name: update-site
 on:
   schedule:
     - cron: "47 22 * * *"   # 한국시간 오전 7:47 (골드박스 7:30 갱신 직후)
+    - cron: "13 10 * * *"   # 한국시간 오후 7:13 (검색어 나머지 갱신 + 저녁 가격)
   workflow_dispatch: {}
 permissions:
   contents: write   # 가격 기록(data/)을 저장소에 커밋

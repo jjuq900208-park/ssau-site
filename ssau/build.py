@@ -223,6 +223,8 @@ def pick_guides(guides: dict, catalog: dict, search_rows: dict) -> list:
             name = p["name"].lower()
             if inc and not any(w in name for w in inc):
                 continue
+            if not all(w.lower() in name for w in spec.get("includeAll", [])):
+                continue
             if any(w.lower() in name for w in spec.get("exclude", [])):
                 continue
             if spec.get("minPrice") and p["price"] < spec["minPrice"]:

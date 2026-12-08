@@ -176,7 +176,7 @@ class Site:
             body += (f'<div class="wrap"><a class="banner" href="{self.u("/guide/" + season["slug"] + "/")}"><div><div class="k">{e(season["kicker"])}</div>'
                      f'<h3>{e(season["label"].split(" ")[0])} {e(season["title"])}</h3><p>{e(season["intro"])}</p></div><div class="tags">{tags}</div></a></div>')
         if self.guides:
-            body += self.sec("📘 가성비 구매 가이드", "매일 기록한 가격으로 고른 추천", self.guide_cards(self.guides[:4]), "/guide/")
+            body += self.sec("📘 가성비 구매 가이드", "매일 기록한 가격으로 고른 추천", self.guide_cards([g for g in self.guides if g["count"]][:8]), "/guide/")
         tops = [c["products"][0] for c in self.cats if c["products"]]
         body += self.sec("🏆 카테고리별 판매 1위", "쿠팡 카테고리 베스트 기준", self.grid(tops[:10]), "/c/")
         alert = self.cfg.get("alerts", {})
