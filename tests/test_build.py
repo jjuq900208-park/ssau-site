@@ -1,6 +1,6 @@
 import time, unittest
 from ssau.coupang_api import sign
-from ssau.build import normalize, build_dataset
+from ssau.build import normalize
 
 class T(unittest.TestCase):
     def test_sign_format(self):
@@ -14,14 +14,18 @@ class T(unittest.TestCase):
         self.assertEqual((p["discountRate"], p["originalPrice"], p["rocket"]), (30, 10000, True))
         self.assertIsNone(normalize({"productName": "no url", "productPrice": 1}, 1))
 
-    def test_top_sellers_interleave(self):
-        mk = lambda i, c: normalize({"productId": i, "productName": i, "productPrice": 1, "productUrl": "https://link.coupang.com/" + i}, 1, c)
-        cats = [{"id": "a", "name": "a", "products": [mk("a1", "a"), mk("a2", "a")]},
-                {"id": "b", "name": "b", "products": [mk("b1", "b")]}]
-        deals = [dict(mk("d1", "g"), discountRate=10), dict(mk("d2", "g"), discountRate=50)]
-        d = build_dataset({"site": {}}, deals, cats)
-        self.assertEqual([p["id"] for p in d["topSellers"]], ["a1", "b1", "a2"])
-        self.assertEqual([p["id"] for p in d["topDeals"]], ["d2", "d1"])
+    def test_guide_pick_filters(self):
+        from ssau.build import pick_guides
+        from ssau.history import stats
+        def item(pid, name, price, days):
+            rows = [[f"2026-12-{d:02d}", price + (d % 3) * 1000] for d in range(1, days)] + [["2026-12-09", price]]
+            p = {"id": pid, "name": name, "price": price, "active": True, "rows": rows}
+            p.update(stats(rows, "2026-12-09", price))
+            return p
+        cat = {p["id"]: p for p in [item("a", "6평 벽걸이 에어컨 A", 400000, 9), item("b", "6평 벽걸이 에어컨 B", 380000, 2),
+                                     item("c", "2in1 멀티 6평 에어컨", 300000, 9), item("d", "에어컨 커버", 9000, 9)]}
+        g = pick_guides({"guides": [{"slug": "x", "title": "t", "include": ["6평"], "exclude": ["멀티"], "picks": 5}]}, cat, {})[0]
+        self.assertEqual([p["id"] for p in g["products"]], ["a", "b"])  # 판정 있는 a가 기록 부족한 b보다 먼저
 
 if __name__ == "__main__":
     unittest.main()
@@ -56,3 +60,15 @@ class H(unittest.TestCase):
         hist = {"old": {"n": "x", "p": [["2026-01-01", 1]]}}
         history.record(hist, [], "2026-12-09")
         self.assertNotIn("old", hist)
+
+
+class V(unittest.TestCase):
+    def test_verdicts(self):
+        from ssau.history import stats
+        rows = [[f"2026-12-{d:02d}", 10000 + d * 100] for d in range(1, 9)]
+        self.assertEqual(stats(rows, "2026-12-09", 10100)["verdict"], "good")
+        self.assertEqual(stats(rows, "2026-12-09", 10800)["verdict"], "wait")
+        self.assertEqual(stats(rows, "2026-12-09", 10450)["verdict"], "avg")
+        self.assertEqual(stats(rows[:3], "2026-12-09", 10100)["verdict"], "new")
+        flat = [[f"2026-12-{d:02d}", 5000] for d in range(1, 9)]
+        self.assertEqual(stats(flat, "2026-12-09", 5000)["verdict"], "flat")

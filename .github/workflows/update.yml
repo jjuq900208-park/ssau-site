@@ -1,17 +1,16 @@
-# 매일 아침 쿠팡 파트너스 API로 상품을 새로 받아 GitHub Pages에 올립니다.
-# 저장소 Settings > Secrets and variables > Actions 에 아래 값을 넣어 주세요.
-#   COUPANG_ACCESS_KEY, COUPANG_SECRET_KEY  (Secrets)
-# Settings > Pages > Source 는 "GitHub Actions" 로 설정합니다.
-name: update-products
+# 매일 아침 쿠팡 파트너스 API로 상품·가격을 받아 사이트를 새로 만들고 GitHub Pages에 올립니다.
+# 준비: Settings > Secrets and variables > Actions 에 COUPANG_ACCESS_KEY, COUPANG_SECRET_KEY 등록
+#       Settings > Pages > Source 를 "GitHub Actions" 로 설정 (Custom domain: ssau.store)
+name: update-site
 on:
   schedule:
     - cron: "47 22 * * *"   # 한국시간 오전 7:47 (골드박스 7:30 갱신 직후)
   workflow_dispatch: {}
 permissions:
-  contents: write   # 가격 기록(data/price-history.json)을 저장소에 커밋
+  contents: write   # 가격 기록(data/)을 저장소에 커밋
   pages: write
   id-token: write
-concurrency: { group: pages, cancel-in-progress: true }
+concurrency: { group: pages, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,16 +19,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - name: Test
+        run: python -m unittest -q tests.test_build
       - name: Build
         env:
           COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
           COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
-        run: python -m ssau.build --data-url "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/products.json"
+        run: python -m ssau.build
       - name: Save price history
         run: |
           git config user.name "ssau-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/price-history.json
+          git add data/
           git diff --cached --quiet || git commit -m "가격 기록 $(TZ=Asia/Seoul date +%F)"
           git push
       - uses: actions/upload-pages-artifact@v3
