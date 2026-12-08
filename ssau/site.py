@@ -452,7 +452,10 @@ requestAnimationFrame(f);}})();</script>"""
                 sitemap=not (off and not g["count"]))
 
     def search_page(self):
-        idx = [[p["id"], p["name"], p["price"], p["verdict"], p["image"], p["catName"], p["dropRate"]]
+        # [id, 이름, 가격, 판정, 이미지, 카테고리, 하락률, 30일최저, 30일최고, 기록일수, 로켓, 30일최저도달, 최근 가격들]
+        idx = [[p["id"], p["name"], p["price"], p["verdict"], p["image"], p["catName"], p["dropRate"],
+                p["min30"], p["max30"], p["trackedDays"], int(bool(p["rocket"])), int(bool(p["low30"])),
+                [pr for _, pr in p["rows"][-30:]] if len({pr for _, pr in p["rows"][-30:]}) > 1 else []]
                for p in sorted(self.catalog.values(), key=lambda p: (not p["active"], value_key(p)))]
         (self.out / "search-index.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), "utf-8")
         body = (self.phead("가격 검색", f"싸유가 가격을 기록 중인 {won(len(idx))}개 상품에서 찾아요.")
