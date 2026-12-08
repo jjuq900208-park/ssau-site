@@ -56,6 +56,12 @@
   - `notes`에 `{상품ID: "직접 쓴 추천 이유"}`를 넣으면 자동 문구 앞에 붙어요.
   - 시즌이 바뀌면 `season`과 해당 가이드를 바꾸면 돼요.
 
+## API 응답 확인
+GitHub Actions → `api-probe` → Run workflow를 누르면 쿠팡 파트너스 API가 주는 필드를 출력해요.
+2026-12-09에 확인한 결과, 골드박스·카테고리 베스트·검색·쿠팡PL 모두 같은 필드만 줘요:
+상품ID, 상품명, 가격(`productPrice`), 이미지, 링크, 카테고리명, 로켓배송, 무료배송, 순위.
+**정가·할인율·와우회원가는 주지 않아요.** 그래서 싸유는 가격을 매일 기록해서 할인율을 직접 계산해요.
+
 ## 실행
 ```bash
 export COUPANG_ACCESS_KEY=...; export COUPANG_SECRET_KEY=...

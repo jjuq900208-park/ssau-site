@@ -168,7 +168,7 @@
       ]
     }
   ],
-  "perCategory": 20,
+  "perCategory": 50,
   "maxSearchCalls": 10,
   "alerts": {
     "url": "",
