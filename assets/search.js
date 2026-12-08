@@ -12,15 +12,15 @@
     var words = term.toLowerCase().split(/\s+/).filter(Boolean);
     var hits = idx.filter(function (p) { var n = p[1].toLowerCase(); return words.every(function (w) { return n.indexOf(w) >= 0; }); }).slice(0, 100);
     if (!hits.length) { box.innerHTML = '<p class="empty">“' + esc(term) + '”에 맞는 상품이 아직 없어요. 다른 이름으로 찾아보세요.</p>'; return; }
-    box.innerHTML = '<div class="sh"><h2>“' + esc(term) + '” 가격 확인</h2><span>' + hits.length + '개</span></div><div class="grid">' +
+    box.innerHTML = '<div class="sh"><div><h2>“' + esc(term) + '”</h2><p>' + hits.length + '개 상품</p></div></div><div class="grid">' +
       hits.map(function (p) {
         var href = base + '/p/' + encodeURIComponent(p[0]) + '/', v = V[p[3]];
+        var meta = (v ? '<span class="vd ' + v[1] + '"><i></i>' + v[0] + '</span>' : '') + (p[6] ? '<span class="dn">↓' + p[6] + '%</span>' : '');
         return '<article class="card"><a class="img" href="' + href + '">' +
-          (p[4] ? '<img loading="lazy" src="' + esc(p[4]) + '" alt="' + esc(p[1]) + '">' : '<span class="noimg">🛒</span>') +
-          (v ? '<span class="chip ' + v[1] + '">' + v[0] + '</span>' : '') +
-          (p[6] ? '<span class="drop">▼' + p[6] + '%</span>' : '') + '</a>' +
-          '<div class="cb"><div class="cat">' + esc(p[5]) + '</div><a class="cn" href="' + href + '">' + esc(p[1]) + '</a>' +
-          '<div class="cp">' + won(p[2]) + '<small>원</small></div><a class="go" href="' + href + '">가격 판정 보기 ›</a></div></article>';
+          (p[4] ? '<img loading="lazy" src="' + esc(p[4]) + '" alt="' + esc(p[1]) + '">' : '<span class="noimg"></span>') + '</a>' +
+          '<div class="cb">' + (meta ? '<div class="meta">' + meta + '</div>' : '') +
+          '<a class="cn" href="' + href + '">' + esc(p[1]) + '</a>' +
+          '<div class="cprow"><span class="cp">' + won(p[2]) + '<small>원</small></span><a class="go" href="' + href + '">가격 판정</a></div></div></article>';
       }).join('') + '</div>';
   }).catch(function () { box.innerHTML = '<p class="empty">검색 정보를 불러오지 못했어요.</p>'; });
 })();
