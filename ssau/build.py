@@ -137,7 +137,27 @@ def collect_html(src: str, cfg: dict) -> tuple[list, list]:
 
 
 # ---------- 조합 ----------
+def all_products(deals, cats):
+    yield from deals
+    for c in cats:
+        yield from c["products"]
+
+
+def apply_history(deals, cats, hist_path: Path | None, day: str | None = None):
+    """가격을 기록하고 각 상품에 할인 배지 정보를 붙인다."""
+    from . import history
+    day = day or history.today_kst()
+    hist = history.load(hist_path) if hist_path else {}
+    n = history.record(hist, all_products(deals, cats), day)
+    for p in all_products(deals, cats):
+        history.annotate(p, hist, day)
+    if hist_path:
+        history.save(hist_path, hist)
+        print(f"  가격 기록: 오늘({day}) {n}개 저장, 전체 {len(hist)}개 상품 추적 중")
+
+
 def build_dataset(cfg, deals, cats) -> dict:
+    from .history import effective_discount
     # 인기 TOP: 각 카테고리 판매 1위, 그다음 2위 ... 순으로 번갈아 뽑는다.
     top, depth = [], max((len(c["products"]) for c in cats), default=0)
     for r in range(depth):
@@ -145,13 +165,17 @@ def build_dataset(cfg, deals, cats) -> dict:
             if r < len(c["products"]):
                 top.append(c["products"][r])
     top = dedupe(top)[: cfg.get("topSellers", 12)]
-    # 할인 TOP: 할인율이 있으면 할인율 높은 순, 없으면 골드박스 노출 순
-    top_deals = sorted(deals, key=lambda p: (-p["discountRate"], p["rank"]))[: cfg.get("topDeals", 12)]
+    # 할인 TOP: 할인율(정가 대비, 없으면 30일 최고가 대비) 높은 순, 같으면 골드박스 노출 순
+    top_deals = sorted(deals, key=lambda p: (-effective_discount(p), p["rank"]))[: cfg.get("topDeals", 12)]
+    # 가격 내린 상품: 직전 기록보다 싸진 상품, 많이 내린 순
+    drops = sorted((p for p in dedupe(all_products(deals, cats)) if p.get("dropRate")),
+                   key=lambda p: -p["dropRate"])[: cfg.get("priceDrops", 24)]
     return {
         "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "site": cfg["site"],
         "topSellers": top,
         "topDeals": top_deals,
+        "priceDrops": drops,
         "deals": deals,
         "categories": [c for c in cats if c["products"]],
     }
@@ -193,10 +217,14 @@ def main():
     ap.add_argument("--from-html", metavar="URL_OR_FILE", help="API 대신 기존 ssau.store 페이지에서 상품 가져오기")
     ap.add_argument("--data-url", default="products.json",
                     help="카페24 코드가 불러올 products.json 주소 (예: https://<아이디>.github.io/ssau-site/products.json)")
+    ap.add_argument("--history", default=str(ROOT / "data" / "price-history.json"),
+                    help="가격 기록 파일 (매 실행마다 오늘 가격을 추가)")
+    ap.add_argument("--no-history", action="store_true", help="가격 기록을 읽거나 저장하지 않음")
     a = ap.parse_args()
     cfg = json.loads(Path(a.config).read_text("utf-8"))
     print("상품 수집 중…")
     deals, cats = collect_html(a.from_html, cfg) if a.from_html else collect_api(cfg)
+    apply_history(deals, cats, None if a.no_history else Path(a.history))
     write_outputs(build_dataset(cfg, deals, cats), Path(a.out), a.data_url)
 
 

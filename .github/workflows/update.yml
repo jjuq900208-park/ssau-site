@@ -8,7 +8,7 @@ on:
     - cron: "47 22 * * *"   # 한국시간 오전 7:47 (골드박스 7:30 갱신 직후)
   workflow_dispatch: {}
 permissions:
-  contents: read
+  contents: write   # 가격 기록(data/price-history.json)을 저장소에 커밋
   pages: write
   id-token: write
 concurrency: { group: pages, cancel-in-progress: true }
@@ -25,6 +25,13 @@ jobs:
           COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
           COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
         run: python -m ssau.build --data-url "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/products.json"
+      - name: Save price history
+        run: |
+          git config user.name "ssau-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/price-history.json
+          git diff --cached --quiet || git commit -m "가격 기록 $(TZ=Asia/Seoul date +%F)"
+          git push
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
       - id: deploy

@@ -39,7 +39,12 @@
 #ssau-app .sa-img img{width:100%;height:100%;object-fit:contain;display:block;color:transparent;font-size:0}
 #ssau-app .sa-rank{position:absolute;top:8px;left:8px;background:var(--ink);color:#fff;font-weight:800;font-size:13px;min-width:26px;height:26px;border-radius:7px;display:grid;place-items:center;padding:0 7px}
 #ssau-app .sa-rank.r1{background:var(--accent)}
-#ssau-app .sa-off{position:absolute;top:8px;right:8px;background:var(--deal);color:#fff;font-weight:800;font-size:13px;border-radius:7px;padding:4px 7px}
+#ssau-app .sa-badges{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#ssau-app .sa-off{background:var(--deal);color:#fff;font-weight:800;font-size:13px;border-radius:7px;padding:4px 7px}
+#ssau-app .sa-low{background:#0a7d4f;color:#fff;font-weight:800;font-size:12px;border-radius:7px;padding:4px 7px}
+#ssau-app .sa-drop{background:#fff;color:var(--deal);border:1.5px solid var(--deal);font-weight:800;font-size:12px;border-radius:7px;padding:3px 6px}
+#ssau-app .sa-vs{font-size:12px;color:var(--sub)}
+#ssau-app .sa-vs b{color:var(--deal)}
 #ssau-app .sa-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
 #ssau-app .sa-cat{font-size:12px;color:var(--sub)}
 #ssau-app .sa-name{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
@@ -82,6 +87,7 @@
   <main class="sa-wrap sa-main"><div class="sa-empty">상품을 불러오는 중…</div></main>
   <footer class="sa-foot"><div class="sa-wrap">
     <p class="sa-disclose">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    <p>할인 표시 안내: 빨간 %는 쿠팡이 제공한 정가 대비 할인율이고, ‘30일 최고가 대비’·‘어제보다’·‘30일 최저가’는 싸유가 매일 기록한 쿠팡 판매가를 비교한 값이에요.</p>
     <p><b class="sa-fname"></b> · 상품을 누르면 쿠팡 상품 페이지로 이동하며, 주문·결제·배송·환불은 쿠팡에서 진행됩니다. 가격과 재고는 수시로 바뀔 수 있으니 쿠팡에서 최종 가격을 확인해 주세요.</p>
     <p class="sa-upd"></p>
   </div></footer>
@@ -95,12 +101,20 @@
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function safeUrl(u){u=String(u||'');return /^https:\/\/([a-z0-9-]+\.)*coupang\.com\//i.test(u)?u:'#'}
   function safeImg(u){u=String(u||'');return /^https:\/\//i.test(u)?u:''}
+  function since(d){if(!d) return '';var t=new Date(),y=new Date(t.getTime()-864e5),f=function(x){return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)};
+    if(d===f(y)) return '어제보다';var m=d.split('-');return (+m[1])+'/'+(+m[2])+'보다'}
+  function disc(p){return p.discountRate||p.offMax30||0}
   function won(n){return Number(n||0).toLocaleString('ko-KR')}
 
   function card(p,opt){
     opt=opt||{};
     var url=esc(safeUrl(p.url)), a=' href="'+url+'" target="_blank" rel="sponsored nofollow noopener"';
-    var off=p.discountRate>0?'<span class="sa-off">'+p.discountRate+'%</span>':'';
+    var bd='';
+    if(p.discountRate>0) bd+='<span class="sa-off">'+p.discountRate+'%</span>';
+    if(p.low30) bd+='<span class="sa-low">30일 최저가</span>';
+    if(p.dropRate>0) bd+='<span class="sa-drop">'+esc(since(p.prevDate))+' ▼'+p.dropRate+'%</span>';
+    var off=bd?'<span class="sa-badges">'+bd+'</span>':'';
+    var vs=(!(p.discountRate>0)&&p.offMax30>0)?'<div class="sa-vs" title="최근 30일 최고가 '+won(p.maxPrice30)+'원"><b>▼'+p.offMax30+'%</b> 30일 최고가 대비</div>':'';
     var rank=opt.rank?'<span class="sa-rank'+(opt.rank===1?' r1':'')+'">'+opt.rank+'</span>':'';
     var was=p.originalPrice>p.price?'<div class="sa-was">'+won(p.originalPrice)+'원</div>':'';
     var flags=(p.rocket?'<span class="sa-flag">로켓배송</span>':'')+(p.freeShipping?'<span class="sa-flag free">무료배송</span>':'');
@@ -109,17 +123,18 @@
       '<div class="sa-body"><div class="sa-cat">'+esc(opt.cat||p.catName||'')+'</div>'+
       '<a class="sa-name"'+a+' title="'+esc(p.name)+'">'+esc(p.name)+'</a>'+
       '<div class="sa-prices">'+was+'<div class="sa-price">'+(p.discountRate>0?'<span class="pct">'+p.discountRate+'%</span>':'')+
-      won(p.price)+'<small>원</small></div></div><div class="sa-flags">'+flags+'</div>'+
+      won(p.price)+'<small>원</small></div>'+vs+'</div><div class="sa-flags">'+flags+'</div>'+
       '<a class="sa-buy"'+a+'>쿠팡에서 구매하기</a></div></article>';
   }
   function grid(list,opt){return list.length?'<div class="sa-grid">'+list.map(function(p,i){
     return card(p,{rank:opt&&opt.ranked?i+1:0,cat:opt&&opt.cat})}).join('')+'</div>':'<div class="sa-empty">상품이 없어요.</div>'}
   function head(title,note,right){return '<div class="sa-sechd"><h2>'+esc(title)+'</h2>'+(note?'<span class="sa-note">'+esc(note)+'</span>':'')+(right||'')+'</div>'}
   function more(go){return '<button class="sa-more" data-go="'+esc(go)+'">전체보기 ›</button>'}
-  function sorter(cur){var o=[['rank','판매순'],['off','할인율순'],['low','낮은가격순'],['high','높은가격순']];
+  function sorter(cur){var o=[['rank','판매순'],['off','할인율순'],['drop','가격 내린순'],['low','낮은가격순'],['high','높은가격순']];
     return '<select class="sa-sort" aria-label="정렬">'+o.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===cur?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>'}
   function sortList(list,how){list=list.slice();
-    if(how==='off') list.sort(function(a,b){return (b.discountRate||0)-(a.discountRate||0)||a.rank-b.rank});
+    if(how==='off') list.sort(function(a,b){return disc(b)-disc(a)||a.rank-b.rank});
+    else if(how==='drop') list.sort(function(a,b){return (b.dropRate||0)-(a.dropRate||0)||a.rank-b.rank});
     else if(how==='low') list.sort(function(a,b){return a.price-b.price});
     else if(how==='high') list.sort(function(a,b){return b.price-a.price});
     else list.sort(function(a,b){return a.rank-b.rank});
@@ -131,6 +146,7 @@
   var state={view:'home',sort:'rank'};
   function renderChips(){
     var items=[['home','전체',''],['best','🔥 인기 TOP','hot'],['deals','💸 할인 특가','hot']].concat(
+      (D.priceDrops||[]).length?[['drops','📉 가격 내림','hot']]:[]).concat(
       D.categories.map(function(c){return [c.id,c.name,'']}));
     chips.innerHTML=items.map(function(x){return '<button class="sa-chip '+x[2]+'" data-go="'+esc(x[0])+'" aria-pressed="'+(state.view===x[0])+'">'+esc(x[1])+'</button>'}).join('');
   }
@@ -143,10 +159,13 @@
       h='<div class="sa-hero"><h1>'+esc(D.site.headline).replace('싸게 사유!','<em>싸게 사유!</em>')+'</h1><p>'+esc(D.site.description)+'</p></div>';
       if(D.topSellers.length) h+='<section class="sa-sec">'+head('🔥 지금 많이 팔리는 인기상품','카테고리별 판매 순위 1위부터',more('best'))+grid(D.topSellers.slice(0,PREVIEW),{ranked:true})+'</section>';
       if(D.topDeals.length) h+='<section class="sa-sec">'+head('💸 할인율 높은 오늘의 특가','쿠팡 골드박스',more('deals'))+grid(D.topDeals.slice(0,PREVIEW))+'</section>';
+      if((D.priceDrops||[]).length) h+='<section class="sa-sec">'+head('📉 최근 가격이 내려간 상품','지난 기록보다 싸졌어요',more('drops'))+grid(D.priceDrops.slice(0,PREVIEW))+'</section>';
       D.categories.forEach(function(c){ if(!c.products.length) return;
         h+='<section class="sa-sec">'+head(c.name,(c.group?c.group+' · ':'')+'판매순',more(c.id))+grid(c.products.slice(0,PREVIEW),{ranked:true,cat:c.name})+'</section>'});
     } else if(v==='best'){
       h='<section class="sa-sec">'+head('🔥 지금 많이 팔리는 인기상품','카테고리별 판매 순위 상위 상품')+grid(D.topSellers,{ranked:true})+'</section>';
+    } else if(v==='drops'){
+      h='<section class="sa-sec">'+head('📉 최근 가격이 내려간 상품',(D.priceDrops||[]).length+'개 · 지난 기록 대비')+grid(D.priceDrops||[])+'</section>';
     } else if(v==='deals'){
       h='<section class="sa-sec">'+head('💸 할인 특가',D.deals.length+'개 · 골드박스',sorter(state.sort))+grid(sortList(D.deals,state.sort))+'</section>';
     } else { var c=catById(v); if(!c){state.view='home';return render()}
@@ -166,7 +185,7 @@
     root.querySelector('.sa-tag').textContent=D.site.tagline||'';
     root.querySelector('.sa-fname').textContent=D.site.name||'';
     if(D.updatedAt) root.querySelector('.sa-upd').textContent='상품 정보 업데이트: '+new Date(D.updatedAt).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'});
-    var h=location.hash.slice(1); state.view=h&&(h==='best'||h==='deals'||catById(h))?h:'home';
+    var h=location.hash.slice(1); state.view=h&&(h==='best'||h==='deals'||h==='drops'||catById(h))?h:'home';
     if(state.view==='deals') state.sort='off';
     render()}
   if(window.SSAU_DATA) start(window.SSAU_DATA);

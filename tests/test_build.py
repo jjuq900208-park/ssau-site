@@ -25,3 +25,34 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class H(unittest.TestCase):
+    def test_history_badges(self):
+        from ssau import history
+        hist = {}
+        mk = lambda price: [{"id": "1", "name": "A", "price": price}]
+        for d, price in [("2026-12-01", 10000), ("2026-12-03", 12000), ("2026-12-05", 11000),
+                         ("2026-12-06", 11500), ("2026-12-07", 10800), ("2026-12-08", 10500)]:
+            history.record(hist, mk(price), d)
+        history.record(hist, mk(9000), "2026-12-09")
+        history.record(hist, mk(8400), "2026-12-09")  # 같은 날 재실행은 덮어쓴다
+        p = {"id": "1", "price": 8400}
+        history.annotate(p, hist, "2026-12-09")
+        self.assertEqual(len(hist["1"]["p"]), 7)
+        self.assertEqual((p["prevPrice"], p["prevDate"], p["dropRate"]), (10500, "2026-12-08", 20))
+        self.assertEqual((p["maxPrice30"], p["offMax30"], p["low30"]), (12000, 30, True))
+
+    def test_first_day_no_badges(self):
+        from ssau import history
+        hist = {}
+        history.record(hist, [{"id": "1", "name": "A", "price": 5000}], "2026-12-09")
+        p = {"id": "1", "price": 5000}
+        history.annotate(p, hist, "2026-12-09")
+        self.assertEqual((p["dropRate"], p["offMax30"], p["low30"]), (0, 0, False))
+
+    def test_prune_old(self):
+        from ssau import history
+        hist = {"old": {"n": "x", "p": [["2026-01-01", 1]]}}
+        history.record(hist, [], "2026-12-09")
+        self.assertNotIn("old", hist)
