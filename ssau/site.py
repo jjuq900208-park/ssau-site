@@ -157,7 +157,7 @@ class Site:
         if "," in h1:
             a, b = h1.split(",", 1)
             h1 = f"{a},<em>{b}</em>"
-        stats = [f"가격 추적 중 <b>{won(len(self.catalog))}</b>개"]
+        stats = [f"가격 추적 중 <b>{won(len(self.catalog))}</b>개", '<a href="'+self.u('/about/')+'">표시 가격 안내 ›</a>']
         if self.drops:
             stats.insert(0, f"오늘 가격 내린 상품 <b>{won(len(self.drops))}</b>개")
         if self.lows:
@@ -293,6 +293,7 @@ class Site:
   <h1 class="pname">{e(p['name'])}</h1>
   <div class="flags">{flags}</div>
   <div class="pprice">{won(p['price'])}<small>원</small>{drop}</div>
+  <p class="pnote">싸유 기록가 ({md(p['lastSeen'])}) · 와우회원가·쿠폰 할인은 빠져 있어 실제 결제가는 더 낮을 수 있어요.</p>
   {gone}{self.verdict_box(p)}
   {self.coupang(p, '쿠팡에서 현재가 확인 ›', 'btn big')}
   <p class="mini">쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다. 가격 기록: {md(p['lastSeen'])}</p>
@@ -392,6 +393,8 @@ class Site:
 <li><b>🟢 지금 사도 좋아요</b>: 최근 30일 가격 범위(최저~최고)에서 하위 20% 안쪽</li>
 <li><b>🟡 평균 수준</b>: 그 사이</li><li><b>🔴 조금 기다려보세요</b>: 상위 30% 안쪽</li>
 <li>기록이 7일 미만이면 판정하지 않아요. 같은 날 여러 번 확인하면 마지막 가격을 기록해요.</li></ul>
+<h3>표시 가격</h3><p>싸유의 가격은 쿠팡 파트너스 API가 알려주는 가격을 하루 2번 기록한 값이에요. 와우회원 할인·쿠폰·카드 할인은 빠져 있을 수 있어서
+쿠팡 화면의 가격과 다를 수 있어요. 가격 판정은 같은 기준으로 기록한 가격끼리 비교하기 때문에 오르내림 판단에는 영향이 없어요.</p>
 <h3>할인 표시</h3><p>‘어제보다 ▼%’와 ‘30일 최고가 대비 ▼%’는 싸유가 기록한 쿠팡 판매가끼리 비교한 값이에요. 정가 대비 할인율이 아니에요.
 정가 대비 할인율은 쿠팡이 정보를 줄 때만 따로 표시해요.</p>
 <h3>수수료 안내</h3><p>{e(self.s['name'])}는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.

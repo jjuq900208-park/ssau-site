@@ -77,6 +77,7 @@ img.pi,img.si,img.ti{font-size:0}
 .flags{display:flex;gap:6px;margin-top:6px}.flag{font-size:12px;font-weight:700;border-radius:5px;padding:2px 6px;background:#eef3fe;color:#1e6ef4}.flag.free{background:#f0f2f5;color:var(--sub)}
 .pprice{font-size:32px;font-weight:900;letter-spacing:-.6px;margin-top:8px}.pprice small{font-size:18px}
 .pprice .d{font-size:15px;color:var(--accent);font-weight:800;margin-left:8px}
+.pnote{margin:4px 0 0;font-size:12.5px;color:var(--sub)}
 .gone{background:#fff7e6;border:1px solid #ffe2a8;color:#7a5200;border-radius:10px;padding:10px 12px;font-size:13.5px}
 .verdict{margin-top:14px;border-radius:16px;padding:16px;border:1.5px solid}
 .verdict .t{font-size:20px;font-weight:900}.verdict p{margin:4px 0 0;font-size:14px}
