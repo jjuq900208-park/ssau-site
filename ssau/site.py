@@ -185,7 +185,7 @@ class Site:
         total = len(self.catalog)
         records = sum(p["trackedDays"] for p in self.catalog.values())
         tick = (self.drops[:6] + [p for p in self.lows if not p["dropRate"]][:4]
-                or sorted((p for p in self.catalog.values() if p["active"]), key=lambda p: p["rank"])[:8])
+                or (self.deals + [c["products"][0] for c in self.cats if c["products"]])[:8])
         tick_h = "".join(
             f'<a href="{self.u("/p/" + p["id"] + "/")}"><span class="tn">{e(p["name"])}</span>'
             f'<span class="tp">{won(p["price"])}원</span>'
