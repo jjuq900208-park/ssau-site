@@ -37,6 +37,12 @@ class Site:
         self.drops = sorted((p for p in active if p["dropRate"]), key=lambda p: -p["dropRate"])
         self.lows = sorted((p for p in active if p["low30"]), key=lambda p: -p["offMax30"])
         self.catnames = {c["id"]: c["name"] for c in cats}
+        # 지금 열린 시즌 기획: guides.json 순서가 우선순위. 상품이 모인 것을 먼저.
+        live = [g for g in guides if g.get("kind") == "season" and g.get("active", True)]
+        self.season = next((g for g in live if g.get("count")), live[0] if live else None)
+        # 목록 순서: 열린 시즌 기획 → 일반 가이드. 기간이 지난 시즌 기획은 목록에서 뺀다.
+        self.listed = ([g for g in live if g.get("count")]
+                       + [g for g in guides if g.get("kind") != "season" and g.get("count")])
 
     # ---------- 공통 ----------
     def u(self, path: str) -> str:
@@ -55,10 +61,10 @@ class Site:
 
     def layout(self, path, title, desc, body, og_image="", noindex=False, body_cls=""):
         s = self.s
-        season = self.gcfg.get("season")
+        season = self.season
         nav = [("/deals/", "가격 하락"), ("/lowest/", "최저가"), ("/c/", "카테고리"), ("/guide/", "구매 가이드")]
         if season:
-            nav.append((f"/guide/{season['slug']}/", season["label"].split(" ", 1)[-1]))
+            nav.append((f"/guide/{season['slug']}/", season.get("label") or season["title"]))
         navh = "".join(f'<a href="{self.u(h)}"{" class=on" if path.startswith(h) else ""}>{e(t)}</a>' for h, t in nav)
         alert = self.cfg.get("alerts", {}).get("url")
         alert_btn = f'<a class="alertbtn" href="{e(alert)}" target="_blank" rel="noopener">가격 알림</a>' if alert else ""
@@ -170,7 +176,7 @@ class Site:
 
     # ---------- 페이지 ----------
     def home(self):
-        s, season = self.s, self.gcfg.get("season")
+        s, season = self.s, self.season
         h1 = e(s["headline"])
         if "," in h1:
             a, b = h1.split(",", 1)
@@ -203,12 +209,12 @@ class Site:
         if self.deals:
             body += self.sec("오늘의 골드박스", "쿠팡이 매일 아침 여는 한정 특가예요.", self.grid(self.deals[:10]), "/deals/#goldbox", "Gold box")
         if season:
-            g = next((x for x in self.guides if x["slug"] == season["slug"]), None)
-            tags = "".join(f"<span>{e(sc['title'])}</span>" for sc in (g or {}).get("sections", []))
+            tags = "".join(f"<span>{e(sc['title'])}</span>" for sc in season.get("sections", []))
+            kicker = season.get("kicker") or f"{int(self.day[5:7])}월 시즌 기획"
             body += (f'<div class="wrap"><a class="banner" href="{self.u("/guide/" + season["slug"] + "/")}">'
-                     f'<div><div class="eyebrow">{e(season["kicker"])}</div><h3>{e(season["title"])}</h3><p>{e(season["intro"])}</p></div>'
+                     f'<div><div class="eyebrow">{e(kicker)}</div><h3>{e(season["title"])}</h3><p>{e(season.get("summary", ""))}</p></div>'
                      f'<div class="tags">{tags}</div><span class="bgo">기획전 보기{ARROW}</span></a></div>')
-        ready = [g for g in self.guides if g["count"]]
+        ready = self.listed
         if ready:
             body += self.sec("구매 가이드", "매일 기록한 가격으로 지금 사기 좋은 순서를 정해요.", self.guide_cards(ready[:8]), "/guide/", "Buying guide")
         tops = [c["products"][0] for c in self.cats if c["products"]]
@@ -392,7 +398,7 @@ class Site:
     def guide_pages(self):
         self.write("guide/index.html", self.layout("/guide/", "구매 가이드 - 싸유", "매일 기록한 쿠팡 가격으로 고른 가성비 구매 가이드.",
                                                    self.phead("구매 가이드", "가격은 매일 자동으로 갱신되고, 순위도 그날 가격으로 다시 정해져요.")
-                                                   + f'<div class="wrap">{self.guide_cards([g for g in self.guides if g["count"]])}</div>'))
+                                                   + f'<div class="wrap">{self.guide_cards(self.listed)}</div>'))
         for g in self.guides:
             crit = "".join(f"<span>{e(c)}</span>" for c in g.get("criteria", []))
             head = (f'<div class="ghero wrap">{self.crumbs(("구매 가이드", "/guide/"))}'
@@ -400,6 +406,13 @@ class Site:
                     f'<h1>{e(g["title"])}</h1><p>{e(g.get("intro", ""))}</p>'
                     + (f'<div class="crit">{crit}</div>' if crit else "") + "</div>")
             body = head
+            off = not g.get("active", True)
+            if off:
+                now = self.season
+                body += (f'<div class="wrap"><p class="gone">이 기획은 지금 쉬는 중이에요.'
+                         + (f' {e(g["reopen"])}부터 다시 열려요.' if g.get("reopen") else "")
+                         + (f' 지금은 <a href="{self.u("/guide/" + now["slug"] + "/")}"><b>{e(now["title"])}</b></a>을 확인해 보세요.' if now else "")
+                         + "</p></div>")
             if g.get("sections"):
                 for s in g["sections"]:
                     items = s["products"]
@@ -413,8 +426,9 @@ class Site:
             body += ('<div class="wrap"><p class="mini method">순위는 싸유가 매일 기록한 쿠팡 가격으로 정해요. 가격 판정(최근 30일 범위에서 지금 가격의 위치)이 좋은 순서, '
                      '같으면 싼 순서예요. 상품 사양과 설치비 포함 여부는 쿠팡 상품 페이지에서 꼭 확인하세요.</p></div>')
             self.write(f"guide/{g['slug']}/index.html", self.layout(
-                f"/guide/{g['slug']}/", f"{g['title']} - 싸유", g.get("intro") or g["title"], body,
-                og_image=next((p["image"] for p in (g.get("products") or [x for s in g.get("sections", []) for x in s["products"]]) if p.get("image")), "")))
+                f"/guide/{g['slug']}/", f"{g['title']} - 싸유", g.get("intro") or g["title"], body, noindex=off and not g["count"],
+                og_image=next((p["image"] for p in (g.get("products") or [x for s in g.get("sections", []) for x in s["products"]]) if p.get("image")), "")),
+                sitemap=not (off and not g["count"]))
 
     def search_page(self):
         idx = [[p["id"], p["name"], p["price"], p["verdict"], p["image"], p["catName"], p["dropRate"]]

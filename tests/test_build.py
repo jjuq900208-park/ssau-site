@@ -72,3 +72,21 @@ class V(unittest.TestCase):
         self.assertEqual(stats(rows[:3], "2026-12-09", 10100)["verdict"], "new")
         flat = [[f"2026-12-{d:02d}", 5000] for d in range(1, 9)]
         self.assertEqual(stats(flat, "2026-12-09", 5000)["verdict"], "flat")
+
+
+class S(unittest.TestCase):
+    def test_season_window(self):
+        from ssau.build import in_window, next_open, guide_keywords
+        winter = [["11-01", "02-28"]]
+        self.assertTrue(in_window(winter, "2026-12-09"))
+        self.assertTrue(in_window(winter, "2027-01-15"))
+        self.assertFalse(in_window(winter, "2027-07-01"))
+        self.assertTrue(in_window(None, "2027-07-01"))
+        camp = [["04-01", "06-15"], ["09-01", "10-31"]]
+        self.assertTrue(in_window(camp, "2027-09-10"))
+        self.assertFalse(in_window(camp, "2027-07-10"))
+        self.assertEqual(next_open(camp, "2027-07-10"), "9월 1일")
+        self.assertEqual(next_open(camp, "2027-12-01"), "4월 1일")
+        g = {"guides": [{"search": "a"}, {"search": "b", "when": winter}]}
+        self.assertEqual(guide_keywords(g, "2027-07-01"), ["a"])
+        self.assertEqual(guide_keywords(g, "2026-12-09"), ["a", "b"])

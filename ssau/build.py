@@ -64,9 +64,31 @@ def dedupe(items):
     return out
 
 
-def guide_keywords(guides: dict) -> list[str]:
+def in_window(when, day: str) -> bool:
+    """when: [["11-01", "02-28"], ...] (월-일). 연말을 넘어가는 기간도 된다. 비어 있으면 항상."""
+    if not when:
+        return True
+    md = day[5:10]
+    for a, b in when:
+        if (a <= md <= b) if a <= b else (md >= a or md <= b):
+            return True
+    return False
+
+
+def next_open(when, day: str) -> str:
+    """다음에 열리는 날 (예: '5월 15일')."""
+    md = day[5:10]
+    starts = sorted(a for a, _ in when or [])
+    nxt = next((a for a in starts if a > md), starts[0] if starts else "")
+    return f"{int(nxt[:2])}월 {int(nxt[3:])}일" if nxt else ""
+
+
+def guide_keywords(guides: dict, day: str | None = None) -> list[str]:
+    """검색할 키워드. 시즌 기획은 기간 안일 때만 (검색 호출 수를 아끼기 위해)."""
     kws = []
     for g in guides.get("guides", []):
+        if day and not in_window(g.get("when"), day):
+            continue
         for s in [g] + g.get("sections", []):
             if s.get("search"):
                 kws.append(s["search"])
@@ -74,7 +96,7 @@ def guide_keywords(guides: dict) -> list[str]:
 
 
 # ---------- 수집: API ----------
-def collect_api(cfg: dict, guides: dict, cache_path: Path):
+def collect_api(cfg: dict, guides: dict, cache_path: Path, day: str | None = None):
     """골드박스·카테고리 베스트·검색 결과를 모은다. 검색은 호출 제한이 있어 결과를 저장해 두고 오래된 것부터 갱신한다."""
     from .coupang_api import CoupangPartners, CoupangError
 
@@ -93,7 +115,7 @@ def collect_api(cfg: dict, guides: dict, cache_path: Path):
 
     # 검색어: 20시간 넘게 지난 것만, 오래된 순으로 최대 maxSearchCalls 개 새로 부른다
     keywords = list(dict.fromkeys([s["search"] for c in cfg["categories"] for s in c["sources"] if "search" in s]
-                                  + guide_keywords(guides)))
+                                  + guide_keywords(guides, day)))
     now = datetime.now(timezone.utc)
     stale = [k for k in keywords if k not in cache
              or now - datetime.fromisoformat(cache[k]["at"]) > timedelta(hours=20)]
@@ -108,8 +130,12 @@ def collect_api(cfg: dict, guides: dict, cache_path: Path):
             errors.append(f"[검색 {kw}] {e}")
     if len(stale) > max_calls:
         print(f"  검색어 {len(stale) - max_calls}개는 다음 실행 때 갱신 (저장된 결과 사용)")
+    # 안 쓰는 검색어는 60일 뒤 정리. 가격 기록·화면에는 48시간 안에 받은 결과만 쓴다 (묵은 가격을 오늘 가격으로 기록하지 않도록).
+    cache = {k: v for k, v in cache.items()
+             if k in keywords or now - datetime.fromisoformat(v["at"]) < timedelta(days=60)}
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=1), "utf-8")
+    cache = {k: v for k, v in cache.items() if now - datetime.fromisoformat(v["at"]) < timedelta(hours=48)}
 
     for c in cfg["categories"]:
         products = []
@@ -208,7 +234,7 @@ def value_key(p):
     return (VERDICT_ORDER[p["verdict"]], pos, p["price"])
 
 
-def pick_guides(guides: dict, catalog: dict, search_rows: dict) -> list:
+def pick_guides(guides: dict, catalog: dict, search_rows: dict, day: str | None = None) -> list:
     """가이드마다 조건에 맞는 상품을 고른다."""
     def candidates(spec):
         ids = [p["id"] for p in search_rows.get(spec.get("search") or "", [])]
@@ -244,6 +270,8 @@ def pick_guides(guides: dict, catalog: dict, search_rows: dict) -> list:
     out = []
     for g in guides.get("guides", []):
         g = dict(g)
+        g["active"] = in_window(g.get("when"), day) if day else True
+        g["reopen"] = "" if g["active"] else next_open(g.get("when"), day)
         how = g.get("sort", "value")
         if g.get("sections"):
             secs = []
@@ -279,7 +307,7 @@ def main():
     if a.from_html:
         deals, cats, search_rows = collect_html(a.from_html, cfg)
     else:
-        deals, cats, search_rows = collect_api(cfg, guides, data / "search-cache.json")
+        deals, cats, search_rows = collect_api(cfg, guides, data / "search-cache.json", day)
 
     hist_path = data / "price-history.json"
     hist = history.load(hist_path)
@@ -298,7 +326,7 @@ def main():
 
     from .site import render_site
     render_site(Path(a.out), cfg, guides, catalog, deals, [c for c in cats if c["products"]],
-                pick_guides(guides, catalog, search_rows), day,
+                pick_guides(guides, catalog, search_rows, day), day,
                 base=cfg["site"].get("base", "") if a.base is None else a.base)
 
 
