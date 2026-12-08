@@ -181,13 +181,29 @@ class Site:
         if "," in h1:
             a, b = h1.split(",", 1)
             h1 = f"{a},<br><em>{b.strip()}</em>"
-        stats = []
+        # 실시간 추적 패널: 추적 상품 수 + 오늘 기록한 가격이 한 줄씩 넘어가는 티커
+        total = len(self.catalog)
+        records = sum(p["trackedDays"] for p in self.catalog.values())
+        tick = (self.drops[:6] + [p for p in self.lows if not p["dropRate"]][:4]
+                or sorted((p for p in self.catalog.values() if p["active"]), key=lambda p: p["rank"])[:8])
+        tick_h = "".join(
+            f'<a href="{self.u("/p/" + p["id"] + "/")}"><span class="tn">{e(p["name"])}</span>'
+            f'<span class="tp">{won(p["price"])}원</span>'
+            + (f'<span class="dn">↓{p["dropRate"]}%</span>' if p["dropRate"] else ('<span class="lo">30일 최저</span>' if p["low30"] else ""))
+            + "</a>" for p in tick)
+        mini = []
         if self.drops:
-            stats.append((won(len(self.drops)), "오늘 가격 내린 상품"))
+            mini.append(f"오늘 가격 내림 <b>{won(len(self.drops))}</b>")
         if self.lows:
-            stats.append((won(len(self.lows)), "30일 최저가 도달"))
-        stats.append((won(len(self.catalog)), "가격 추적 중인 상품"))
-        stats_h = "".join(f"<div><b>{n}</b><span>{t}</span></div>" for n, t in stats)
+            mini.append(f"30일 최저가 <b>{won(len(self.lows))}</b>")
+        mini.append(f"누적 가격 기록 <b>{won(records)}</b>회")
+        upd = self.updated.replace(" ", "T") + ":00+09:00"
+        stats_h = (f'<div class="live"><div class="lvtop"><span class="pulse"></span><b>가격 추적 중</b>'
+                   f'<span class="lvt" data-t="{upd}">{self.updated[5:].replace("-", "/")} 업데이트</span></div>'
+                   f'<div class="lvmain"><b class="count" data-n="{total}">{won(total)}</b>'
+                   f'<span>개 초특가·인기 상품의<br>가격을 매일 추적하고 있어요</span></div>'
+                   + (f'<div class="ticker" style="--n:{len(tick)}"><div class="tk">{tick_h}{tick_h}</div></div>' if tick else "")
+                   + f'<div class="lvmini">{" · ".join(mini)}</div></div>')
         spot = self.drops[0] if self.drops else (self.deals[0] if self.deals else None)
         spot_h = ""
         if spot:
@@ -202,8 +218,13 @@ class Site:
  <div class="eyebrow">쿠팡 가격 기록 · 매일 2회 갱신</div>
  <h1>{h1}</h1><p class="lead">{e(s['description'])}</p>
  <form class="sbox" action="{self.u('/search/')}" method="get">{SEARCH}<input name="q" placeholder="상품명을 입력해 보세요" aria-label="상품 검색"><button>가격 확인</button></form>
- <div class="stats">{stats_h}</div>
-</div>{spot_h}</div></section>"""
+ {stats_h}
+</div>{spot_h}</div></section>
+<script>(function(){{var c=document.querySelector('.live .count'),t=document.querySelector('.lvt');
+if(t){{var m=Math.round((Date.now()-new Date(t.dataset.t))/60000);if(m>=0&&m<2880)t.textContent=(m<60?(m<1?'방금':m+'분 전'):Math.floor(m/60)+'시간 전')+' 업데이트';}}
+if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var n=+c.dataset.n,s=null;
+function f(ts){{if(!s)s=ts;var k=Math.min((ts-s)/1400,1);k=1-Math.pow(1-k,3);c.textContent=Math.round(n*k).toLocaleString('ko-KR');if(k<1)requestAnimationFrame(f);}}
+requestAnimationFrame(f);}})();</script>"""
         if self.drops:
             body += self.sec("오늘 가격이 내려간 상품", "직전 기록보다 싸진 상품이에요.", self.grid(self.drops[:10]), "/deals/", "Price drop")
         if self.deals:

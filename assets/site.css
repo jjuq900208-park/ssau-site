@@ -43,9 +43,27 @@ b,strong{font-weight:700}
 .sbox input{flex:1;border:0;outline:0;font:inherit;font-size:16px;min-width:0;background:none}
 .sbox button{height:46px;border:0;border-radius:10px;background:var(--ink);color:#fff;font:inherit;font-weight:600;font-size:15px;padding:0 20px;cursor:pointer}
 .sbox button:hover{background:#2b2b2b}
-.stats{display:flex;gap:40px;margin-top:34px}
-.stats b{display:block;font-size:26px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.stats span{font-size:13px;color:var(--sub)}
+.herotext{min-width:0}.live{margin-top:30px;max-width:560px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px 16px;box-shadow:var(--shadow)}
+.lvtop{display:flex;align-items:center;gap:8px;font-size:13px}.lvtop b{font-weight:700;color:var(--g)}
+.lvt{margin-left:auto;color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
+.pulse{position:relative;width:8px;height:8px;border-radius:50%;background:#22a565;flex:none}
+.pulse::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid #22a565;opacity:0;animation:ping 1.8s cubic-bezier(0,0,.2,1) infinite}
+@keyframes ping{0%{transform:scale(.4);opacity:.7}100%{transform:scale(1.4);opacity:0}}
+.lvmain{display:flex;align-items:flex-end;gap:12px;margin-top:10px}
+.lvmain .count{font-size:46px;line-height:1;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.lvmain span{font-size:13.5px;line-height:1.4;color:var(--sub);padding-bottom:3px}
+.ticker{position:relative;height:102px;overflow:hidden;margin-top:14px;border-top:1px solid var(--line);
+  -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.tk{animation:tick calc(var(--n) * 2.8s) linear infinite}
+.ticker:hover .tk{animation-play-state:paused}
+@keyframes tick{to{transform:translateY(-50%)}}
+.tk a{display:flex;align-items:center;gap:10px;height:34px;font-size:13.5px;border-bottom:1px dashed var(--line)}
+.tk .tn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+.tk .tp{font-weight:700;font-variant-numeric:tabular-nums}
+.tk .dn,.tk .lo{font-size:12px;font-weight:700;color:var(--g);min-width:58px;text-align:right}
+.tk a:hover .tn{color:var(--ink);text-decoration:underline}
+.lvmini{margin-top:10px;font-size:12.5px;color:var(--sub)}.lvmini b{color:var(--ink);font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){.tk,.pulse::after{animation:none}}
 .spot{display:block;background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow);transition:transform .2s}
 .spot:hover{transform:translateY(-3px)}
 .spimg{margin:14px 0;aspect-ratio:1.15;background:var(--soft);border-radius:14px;display:grid;place-items:center;overflow:hidden}
@@ -198,7 +216,7 @@ b,strong{font-weight:700}
 @media(max-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.heroin{grid-template-columns:minmax(0,1fr) 300px;gap:36px}.hsearch{width:200px}}
 @media(max-width:900px){
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.guides,.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .heroin{grid-template-columns:1fr}.spot{display:none}
+  .heroin{grid-template-columns:minmax(0,1fr)}.spot{display:none}
   .pgrid{grid-template-columns:1fr;gap:28px}.pimg{position:static;max-width:520px;width:100%;margin:0 auto}
   .pick{grid-template-columns:40px 96px minmax(0,1fr);gap:18px}.pkimg{width:96px;height:96px}.pkcta{grid-column:3;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px}.pkcta .pr{margin:0}
   .banner{grid-template-columns:1fr}.banner .tags{justify-content:flex-start}
@@ -210,7 +228,7 @@ b,strong{font-weight:700}
   .nav{order:3;flex-basis:100%;margin:0 -18px;padding:6px 18px 10px;gap:20px;font-size:14px}
   .chart .ax{font-size:30px}
   .hero{padding:36px 0 8px}.lead{font-size:15.5px;margin:12px 0 22px}.sbox{height:54px}.sbox button{height:42px;padding:0 14px}
-  .stats{gap:24px;margin-top:24px}.stats b{font-size:21px}
+  .live{margin-top:22px;padding:16px}.lvmain .count{font-size:38px}
   .sec{padding-top:44px}.sh h2{font-size:21px}.sh p{font-size:13.5px}.more{padding:6px 11px;font-size:13px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}.cp{font-size:16.5px}.cn{font-size:13.5px}
   .guides{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}
