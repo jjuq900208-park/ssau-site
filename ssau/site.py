@@ -215,7 +215,7 @@ class Site:
                       f'{self.spark(spot, 200, 40)}</a>')
         body = f"""<section class="hero"><div class="wrap heroin">
 <div class="herotext">
- <div class="eyebrow">쿠팡 가격 기록 · 매일 2회 갱신</div>
+ <div class="eyebrow">쿠팡 가격 기록 · 매일 3회 갱신</div>
  <h1>{h1}</h1><p class="lead">{e(s['description'])}</p>
  <form class="sbox" action="{self.u('/search/')}" method="get">{SEARCH}<input name="q" placeholder="상품명을 입력해 보세요" aria-label="상품 검색"><button>가격 확인</button></form>
  {stats_h}
