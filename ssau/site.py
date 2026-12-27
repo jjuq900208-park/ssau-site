@@ -72,6 +72,10 @@ class Site:
         v = s.get("verify", {})
         verify = ((f'<meta name="google-site-verification" content="{e(v["google"])}">' if v.get("google") else "")
                   + (f'<meta name="naver-site-verification" content="{e(v["naver"])}">' if v.get("naver") else ""))
+        ga = e(self.cfg.get("analytics", {}).get("ga4") or "")
+        analytics = (f'<script async src="https://www.googletagmanager.com/gtag/js?id={ga}"></script>'
+                     "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
+                     f"gtag('js',new Date());gtag('config','{ga}');</script>") if ga else ""
         return f"""<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -86,7 +90,7 @@ class Site:
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800'%3E싸%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="{self.u('/assets/site.css')}">
-</head><body class="{body_cls}">
+{analytics}</head><body class="{body_cls}">
 <header class="top"><div class="topin wrap">
  <a class="logo" href="{self.u('/')}">싸유<i></i></a>
  <nav class="nav">{navh}</nav>
@@ -465,6 +469,10 @@ requestAnimationFrame(f);}})();</script>"""
         self.write("search/index.html", self.layout("/search/", "가격 검색 - 싸유", "쿠팡 상품 가격 기록 검색", body, noindex=True), sitemap=False)
 
     def about_page(self):
+        privacy = ("<h3>방문 통계</h3><p>사이트를 개선하려고 Google 애널리틱스로 방문 통계를 모아요. 이때 쿠키를 쓰고, 본 페이지·검색어·누른 외부 링크·유입 경로·"
+                   "기기 종류·대략적인 지역 같은 이용 정보가 Google로 전송돼요. 이름이나 연락처는 받지 않아요. 원하지 않으면 브라우저에서 쿠키를 차단하거나 "
+                   '<a href="https://tools.google.com/dlpage/gaoptout?hl=ko" target="_blank" rel="noopener">Google 애널리틱스 차단 도구</a>를 설치하면 돼요.</p>\n'
+                   if self.cfg.get("analytics", {}).get("ga4") else "")
         body = self.phead("운영 원칙", "싸유가 가격을 기록하고 판정하는 방법이에요.") + f"""<div class="wrap prose">
 <h3>싸유는 무엇인가요?</h3><p>쿠팡 상품 가격을 매일 기록해서, 지금 가격이 싼 편인지 알려주는 사이트예요. 상품 판매는 하지 않아요.</p>
 <h3>가격 판정 방법</h3><ul>
@@ -476,7 +484,7 @@ requestAnimationFrame(f);}})();</script>"""
 <h3>할인 표시</h3><p>‘↓%’와 ‘30일 최고가보다 %낮음’은 싸유가 기록한 쿠팡 판매가끼리 비교한 값이에요. 정가 대비 할인율이 아니에요.</p>
 <h3>수수료 안내</h3><p>{e(self.s['name'])}는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
 링크를 통해 구매해도 구매자가 내는 금액은 같아요. 순위와 판정은 수수료와 관계없이 가격 기록으로만 정해요.</p>
-<h3>주의</h3><p>가격·재고·배송비·쿠폰은 수시로 바뀌어요. 최종 가격과 상품 정보는 쿠팡에서 확인하세요.</p></div>"""
+{privacy}<h3>주의</h3><p>가격·재고·배송비·쿠폰은 수시로 바뀌어요. 최종 가격과 상품 정보는 쿠팡에서 확인하세요.</p></div>"""
         self.write("about/index.html", self.layout("/about/", "운영 원칙 - 싸유", "싸유의 가격 기록·판정 방법과 쿠팡 파트너스 수수료 안내.", body))
 
     def extras(self):

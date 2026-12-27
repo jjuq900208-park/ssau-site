@@ -13,6 +13,9 @@
       "naver": "fc198ed2258f3a200a8a4f65587101cfbaf535ca"
     }
   },
+  "analytics": {
+    "ga4": ""
+  },
   "subId": "ssau",
   "goldbox": true,
   "categories": [

@@ -75,6 +75,19 @@ class V(unittest.TestCase):
 
 
 class S(unittest.TestCase):
+    def test_analytics_only_with_id(self):
+        import tempfile
+        from pathlib import Path
+        from ssau.site import render_site
+        site = {"name": "싸유", "title": "t", "tagline": "t", "headline": "h", "description": "d", "url": "https://x.kr"}
+        with tempfile.TemporaryDirectory() as d:
+            for ga in ("", "G-TEST123"):
+                out = Path(d) / "dist"
+                render_site(out, {"site": site, "analytics": {"ga4": ga}}, {}, {}, [], [], [], "2026-12-27")
+                for page in ("index.html", "about/index.html", "404.html"):
+                    self.assertEqual(f"gtag('config','{ga}')" in (out / page).read_text("utf-8"), bool(ga), page)
+                self.assertEqual("방문 통계" in (out / "about/index.html").read_text("utf-8"), bool(ga))
+
     def test_season_window(self):
         from ssau.build import in_window, next_open, guide_keywords
         winter = [["11-01", "02-28"]]

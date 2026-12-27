@@ -51,6 +51,7 @@
   - `{"best": 1016}`: 쿠팡 카테고리 베스트(판매순)에서 가져와요.
   - `{"search": "에어컨"}`: 키워드 검색 결과에서 가져와요.
   - 검색 API는 호출 제한이 빡빡해요. 그래서 결과를 `data/search-cache.json`에 저장해 두고, 오래된 검색어부터 하루 `maxSearchCalls`개씩만 새로 불러요.
+  - `analytics.ga4`: Google 애널리틱스 측정 ID(`G-…`)예요. 넣으면 모든 페이지에 방문 통계 코드가, 운영 원칙 페이지에 안내 문구가 붙어요. 비워 두면 통계를 모으지 않아요. 통계는 analytics.google.com에서 관리자 계정으로만 볼 수 있어요.
 - **`guides.json`:** 구매 가이드와 시즌 기획을 정해요.
   - 조건: `search`(검색어), `include`/`exclude`(상품명 포함·제외 단어), `minPrice`/`maxPrice`(가격 범위), `picks`(보여줄 개수)
   - `notes`에 `{상품ID: "직접 쓴 추천 이유"}`를 넣으면 자동 문구 앞에 붙어요.
