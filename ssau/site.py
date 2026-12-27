@@ -81,7 +81,7 @@ class Site:
         analytics = (f'<script async src="https://www.googletagmanager.com/gtag/js?id={ga}"></script>'
                      "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
                      f"gtag('js',new Date());gtag('config','{ga}');</script>") if ga else ""
-        admin = f' <a class="adminlink" href="{self.u("/admin/")}" rel="nofollow">관리자</a>' if self.has_admin else ""
+        admin = f'<a class="adminlink" href="{self.u("/admin/")}" rel="nofollow">관리자</a>' if self.has_admin else ""
         return f"""<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -106,10 +106,10 @@ class Site:
 <main>{body}</main>
 <footer class="foot"><div class="wrap footin">
  <div><a class="logo" href="{self.u('/')}">싸유<i></i></a><p>{e(s['description'])}</p></div>
- <div class="fl"><a href="{self.u('/deals/')}">가격 하락</a><a href="{self.u('/lowest/')}">최저가</a><a href="{self.u('/c/')}">카테고리</a><a href="{self.u('/guide/')}">구매 가이드</a><a href="{self.u('/about/')}">운영 원칙</a></div>
+ <div class="fl"><a href="{self.u('/deals/')}">가격 하락</a><a href="{self.u('/lowest/')}">최저가</a><a href="{self.u('/c/')}">카테고리</a><a href="{self.u('/guide/')}">구매 가이드</a><a href="{self.u('/about/')}">운영 원칙</a>{admin}</div>
  <div class="legal"><p>{e(s['name'])}는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
  <p>표시 가격은 {e(s['name'])}가 매일 기록한 쿠팡 판매가로, 와우회원가·쿠폰은 반영되지 않을 수 있어요. 주문·결제·배송·환불은 쿠팡에서 진행됩니다.</p>
- <p>가격 업데이트 {self.updated}{admin}</p></div>
+ <p>가격 업데이트 {self.updated}</p></div>
 </div></footer>
 </body></html>
 """
