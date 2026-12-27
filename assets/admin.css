@@ -1,0 +1,35 @@
+/* 관리자 통계 화면 */
+[hidden]{display:none!important}
+.awrap{padding-top:28px;padding-bottom:64px}
+.alogin{max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow)}
+.alogin h2{margin:0;font-size:19px;letter-spacing:-.03em}.alogin p{margin:8px 0 20px;color:var(--sub)}
+.alogin .btn{width:100%;border:0;font-family:inherit;cursor:pointer}
+.amsg{max-width:640px;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:var(--y-bg);color:var(--ink2);font-size:14.5px}
+#dash{transition:opacity .15s}#dash.busy{opacity:.5}
+.abar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+#ranges{display:flex;gap:2px;background:var(--soft);border-radius:999px;padding:3px}
+.abar button{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--sub);border-radius:999px;padding:9px 14px;cursor:pointer}
+.abar button:hover{color:var(--ink)}
+#ranges button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(17,17,17,.12)}
+.aend{display:flex;align-items:center;margin-left:auto}#upd{color:var(--sub);font-size:13px;margin-right:4px}
+#kpis dd{font-size:26px}#kpis small{margin-left:4px;font-size:12.5px;font-weight:500;color:var(--sub);letter-spacing:0}
+.acard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0}
+.acard h2{margin:0 0 14px;font-size:16px;letter-spacing:-.02em}
+#trend{margin-top:16px}
+#chart{position:relative;height:220px}#chart svg{display:block;outline-offset:4px;touch-action:pan-y}
+#chart text{font-size:12px;fill:var(--sub);font-variant-numeric:tabular-nums}
+#chart .grid1{stroke:var(--line)}#chart .line{fill:none;stroke:var(--g);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#chart .area{fill:var(--g);opacity:.1}#chart .dot{fill:var(--g);stroke:#fff;stroke-width:2}#chart .cross{stroke:var(--mute)}
+.tip{position:absolute;top:0;transform:translateX(-50%);background:#fff;border:1px solid var(--line2);border-radius:10px;padding:7px 11px;font-size:12.5px;line-height:1.45;box-shadow:var(--shadow);pointer-events:none;white-space:nowrap}
+.tip b,.tip span{display:block}.tip b{font-size:14px}.tip span{color:var(--sub)}
+#trend details{margin-top:10px;font-size:14px}#trend summary{color:var(--sub);cursor:pointer;padding:6px 0}
+#trend table{border-collapse:collapse;width:100%;max-width:420px;font-variant-numeric:tabular-nums}
+#trend th,#trend td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}#trend th{color:var(--sub);font-weight:500}
+#trend th:first-child,#trend td:first-child{text-align:left}
+#lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.alist{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.alist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:end;font-size:14.5px}
+.anm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.anm small{display:block;overflow:hidden;text-overflow:ellipsis;color:var(--sub);font-size:12px}
+.alist b{font-variant-numeric:tabular-nums}.alist i{grid-column:1/-1;height:4px;background:var(--g);border-radius:0 4px 4px 0}
+.anone{margin:0;color:var(--sub)}
+@media(max-width:760px){#lists{grid-template-columns:minmax(0,1fr)}.aend{margin-left:0;width:100%}.abar button{padding:9px 12px}#kpis dd{font-size:21px}}

@@ -14,7 +14,9 @@
     }
   },
   "analytics": {
-    "ga4": "G-NVN5KRGWBR"
+    "ga4": "G-NVN5KRGWBR",
+    "property": "571681794",
+    "adminClientId": ""
   },
   "subId": "ssau",
   "goldbox": true,

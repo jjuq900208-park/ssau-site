@@ -59,7 +59,7 @@ class Site:
         return (f'<a class="{cls}" href="{e(p["url"])}" target="_blank" '
                 f'rel="sponsored nofollow noopener">{label}{ARROW}</a>')
 
-    def layout(self, path, title, desc, body, og_image="", noindex=False, body_cls=""):
+    def layout(self, path, title, desc, body, og_image="", noindex=False, body_cls="", track=True, head=""):
         s = self.s
         season = self.season
         nav = [("/deals/", "가격 하락"), ("/lowest/", "최저가"), ("/c/", "카테고리"), ("/guide/", "구매 가이드")]
@@ -72,7 +72,7 @@ class Site:
         v = s.get("verify", {})
         verify = ((f'<meta name="google-site-verification" content="{e(v["google"])}">' if v.get("google") else "")
                   + (f'<meta name="naver-site-verification" content="{e(v["naver"])}">' if v.get("naver") else ""))
-        ga = e(self.cfg.get("analytics", {}).get("ga4") or "")
+        ga = e((self.cfg.get("analytics", {}).get("ga4") if track else "") or "")
         analytics = (f'<script async src="https://www.googletagmanager.com/gtag/js?id={ga}"></script>'
                      "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
                      f"gtag('js',new Date());gtag('config','{ga}');</script>") if ga else ""
@@ -90,7 +90,7 @@ class Site:
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800'%3E싸%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="{self.u('/assets/site.css')}">
-{analytics}</head><body class="{body_cls}">
+{analytics}{head}</head><body class="{body_cls}">
 <header class="top"><div class="topin wrap">
  <a class="logo" href="{self.u('/')}">싸유<i></i></a>
  <nav class="nav">{navh}</nav>
@@ -487,6 +487,26 @@ requestAnimationFrame(f);}})();</script>"""
 {privacy}<h3>주의</h3><p>가격·재고·배송비·쿠폰은 수시로 바뀌어요. 최종 가격과 상품 정보는 쿠팡에서 확인하세요.</p></div>"""
         self.write("about/index.html", self.layout("/about/", "운영 원칙 - 싸유", "싸유의 가격 기록·판정 방법과 쿠팡 파트너스 수수료 안내.", body))
 
+    def admin_page(self):
+        """본인만 보는 통계 화면. 파일에는 숫자가 없고, Google 로그인 뒤 애널리틱스 권한이 있을 때만 불러온다."""
+        a = self.cfg.get("analytics", {})
+        if not (a.get("property") and a.get("adminClientId")):
+            return
+        ranges = "".join(f'<button type="button" data-days="{d}" aria-pressed="{"true" if d == 7 else "false"}">{t}</button>'
+                         for d, t in ((1, "오늘"), (7, "7일"), (28, "28일"), (90, "90일")))
+        body = self.phead("방문자 통계", "관리자만 볼 수 있어요.") + f"""<div class="wrap awrap" id="admin" data-property="{e(a["property"])}" data-client="{e(a["adminClientId"])}">
+<p class="amsg" id="amsg" role="status" hidden></p>
+<div class="alogin" id="login"><h2>관리자 로그인</h2><p>싸유 애널리틱스 권한이 있는 Google 계정으로 로그인하세요.</p><button type="button" class="btn" id="signin">Google로 로그인</button></div>
+<div id="dash" hidden>
+<div class="abar"><div id="ranges" role="group" aria-label="기간">{ranges}</div><div class="aend"><span id="upd"></span><button type="button" id="refresh">새로고침</button><button type="button" id="signout">로그아웃</button></div></div>
+<dl class="facts" id="kpis"></dl>
+<section class="acard" id="trend"><h2>방문자 추이</h2><div id="chart"></div>
+<details><summary>표로 보기</summary><table><thead><tr><th>날짜</th><th>방문자</th><th>조회</th></tr></thead><tbody id="ctable"></tbody></table></details></section>
+<div id="lists"></div></div></div>
+<script src="https://accounts.google.com/gsi/client" async></script><script src="{self.u("/assets/admin.js")}"></script>"""
+        self.write("admin/index.html", self.layout("/admin/", "방문자 통계 - 싸유", "", body, noindex=True, track=False,
+                   head=f'<link rel="stylesheet" href="{self.u("/assets/admin.css")}">'), sitemap=False)
+
     def extras(self):
         self.write("404.html", self.layout("/404", "페이지를 찾을 수 없어요 - 싸유", "",
                                            self.phead("페이지를 찾을 수 없어요", f'목록에서 빠진 상품일 수 있어요. <a href="{self.u("/search/")}">가격 검색</a>에서 찾아보세요.'),
@@ -506,5 +526,5 @@ def render_site(out: Path, cfg, guides_cfg, catalog, deals, cats, guides, day, b
         shutil.rmtree(out)
     st = Site(out, cfg, guides_cfg, catalog, deals, cats, guides, day, base)
     st.home(); st.deals_page(); st.lowest_page(); st.category_pages(); st.product_pages()
-    st.guide_pages(); st.search_page(); st.about_page(); st.extras()
+    st.guide_pages(); st.search_page(); st.about_page(); st.admin_page(); st.extras()
     print(f"완료: {len(st.pages)}개 페이지 (상품 {len(catalog)}개) → {out}")

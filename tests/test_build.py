@@ -88,6 +88,22 @@ class S(unittest.TestCase):
                     self.assertEqual(f"gtag('config','{ga}')" in (out / page).read_text("utf-8"), bool(ga), page)
                 self.assertEqual("방문 통계" in (out / "about/index.html").read_text("utf-8"), bool(ga))
 
+    def test_admin_page(self):
+        import tempfile
+        from pathlib import Path
+        from ssau.site import render_site
+        site = {"name": "싸유", "title": "t", "tagline": "t", "headline": "h", "description": "d", "url": "https://x.kr"}
+        with tempfile.TemporaryDirectory() as d:
+            for client in ("", "abc.apps.googleusercontent.com"):
+                out = Path(d) / "dist"
+                render_site(out, {"site": site, "analytics": {"ga4": "G-T", "property": "1", "adminClientId": client}},
+                            {}, {}, [], [], [], "2026-12-27")
+                self.assertEqual((out / "admin/index.html").exists(), bool(client))
+            html = (out / "admin/index.html").read_text("utf-8")
+            self.assertIn('content="noindex"', html)
+            self.assertNotIn("gtag(", html)
+            self.assertNotIn("/admin/", (out / "sitemap.xml").read_text("utf-8") + (out / "index.html").read_text("utf-8"))
+
     def test_season_window(self):
         from ssau.build import in_window, next_open, guide_keywords
         winter = [["11-01", "02-28"]]

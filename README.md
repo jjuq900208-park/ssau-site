@@ -52,6 +52,8 @@
   - `{"search": "에어컨"}`: 키워드 검색 결과에서 가져와요.
   - 검색 API는 호출 제한이 빡빡해요. 그래서 결과를 `data/search-cache.json`에 저장해 두고, 오래된 검색어부터 하루 `maxSearchCalls`개씩만 새로 불러요.
   - `analytics.ga4`: Google 애널리틱스 측정 ID(`G-…`)예요. 넣으면 모든 페이지에 방문 통계 코드가, 운영 원칙 페이지에 안내 문구가 붙어요. 비워 두면 통계를 모으지 않아요. 통계는 analytics.google.com에서 관리자 계정으로만 볼 수 있어요.
+  - `analytics.property`, `analytics.adminClientId`: 관리자 통계 화면(`/admin/`)용 애널리틱스 속성 번호와 Google 로그인 클라이언트 ID예요. 둘 다 있어야 화면이 만들어져요.
+    둘 다 공개돼도 되는 값이에요. 숫자는 애널리틱스 권한이 있는 Google 계정으로 로그인했을 때만 불러와요. **클라이언트 보안 비밀번호(secret)는 필요 없으니 저장소에 넣지 마세요.**
 - **`guides.json`:** 구매 가이드와 시즌 기획을 정해요.
   - 조건: `search`(검색어), `include`/`exclude`(상품명 포함·제외 단어), `minPrice`/`maxPrice`(가격 범위), `picks`(보여줄 개수)
   - `notes`에 `{상품ID: "직접 쓴 추천 이유"}`를 넣으면 자동 문구 앞에 붙어요.
