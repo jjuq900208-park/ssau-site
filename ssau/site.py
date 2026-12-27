@@ -45,6 +45,11 @@ class Site:
                        + [g for g in guides if g.get("kind") != "season" and g.get("count")])
 
     # ---------- 공통 ----------
+    @property
+    def has_admin(self) -> bool:
+        a = self.cfg.get("analytics", {})
+        return bool(a.get("property") and a.get("adminClientId"))
+
     def u(self, path: str) -> str:
         return self.base + path
 
@@ -76,6 +81,7 @@ class Site:
         analytics = (f'<script async src="https://www.googletagmanager.com/gtag/js?id={ga}"></script>'
                      "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
                      f"gtag('js',new Date());gtag('config','{ga}');</script>") if ga else ""
+        admin = f' <a class="adminlink" href="{self.u("/admin/")}" rel="nofollow">관리자</a>' if self.has_admin else ""
         return f"""<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -103,7 +109,7 @@ class Site:
  <div class="fl"><a href="{self.u('/deals/')}">가격 하락</a><a href="{self.u('/lowest/')}">최저가</a><a href="{self.u('/c/')}">카테고리</a><a href="{self.u('/guide/')}">구매 가이드</a><a href="{self.u('/about/')}">운영 원칙</a></div>
  <div class="legal"><p>{e(s['name'])}는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
  <p>표시 가격은 {e(s['name'])}가 매일 기록한 쿠팡 판매가로, 와우회원가·쿠폰은 반영되지 않을 수 있어요. 주문·결제·배송·환불은 쿠팡에서 진행됩니다.</p>
- <p>가격 업데이트 {self.updated}</p></div>
+ <p>가격 업데이트 {self.updated}{admin}</p></div>
 </div></footer>
 </body></html>
 """
@@ -490,18 +496,18 @@ requestAnimationFrame(f);}})();</script>"""
     def admin_page(self):
         """본인만 보는 통계 화면. 파일에는 숫자가 없고, Google 로그인 뒤 애널리틱스 권한이 있을 때만 불러온다."""
         a = self.cfg.get("analytics", {})
-        if not (a.get("property") and a.get("adminClientId")):
+        if not self.has_admin:
             return
         ranges = "".join(f'<button type="button" data-days="{d}" aria-pressed="{"true" if d == 7 else "false"}">{t}</button>'
                          for d, t in ((1, "오늘"), (7, "7일"), (28, "28일"), (90, "90일")))
-        body = self.phead("방문자 통계", "관리자만 볼 수 있어요.") + f"""<div class="wrap awrap" id="admin" data-property="{e(a["property"])}" data-client="{e(a["adminClientId"])}">
+        body = self.phead("방문자 통계", "관리자만 볼 수 있어요.") + f"""<div class="wrap awrap" id="admin" data-property="{e(a["property"])}" data-client="{e(a["adminClientId"])}" data-base="{e(self.base)}">
 <p class="amsg" id="amsg" role="status" hidden></p>
 <div class="alogin" id="login"><h2>관리자 로그인</h2><p>싸유 애널리틱스 권한이 있는 Google 계정으로 로그인하세요.</p><button type="button" class="btn" id="signin">Google로 로그인</button></div>
 <div id="dash" hidden>
 <div class="abar"><div id="ranges" role="group" aria-label="기간">{ranges}</div><div class="aend"><span id="upd"></span><button type="button" id="refresh">새로고침</button><button type="button" id="signout">로그아웃</button></div></div>
 <dl class="facts" id="kpis"></dl>
-<section class="acard" id="trend"><h2>방문자 추이</h2><div id="chart"></div>
-<details><summary>표로 보기</summary><table><thead><tr><th>날짜</th><th>방문자</th><th>조회</th></tr></thead><tbody id="ctable"></tbody></table></details></section>
+<div id="charts"></div>
+<details id="trend"><summary>날짜별 숫자 표로 보기</summary><table><thead><tr><th>날짜</th><th>방문자</th><th>조회</th><th>쿠팡 클릭</th></tr></thead><tbody id="ctable"></tbody></table></details>
 <div id="lists"></div></div></div>
 <script src="https://accounts.google.com/gsi/client" async></script><script src="{self.u("/assets/admin.js")}"></script>"""
         self.write("admin/index.html", self.layout("/admin/", "방문자 통계 - 싸유", "", body, noindex=True, track=False,

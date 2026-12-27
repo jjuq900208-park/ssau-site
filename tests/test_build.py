@@ -99,10 +99,11 @@ class S(unittest.TestCase):
                 render_site(out, {"site": site, "analytics": {"ga4": "G-T", "property": "1", "adminClientId": client}},
                             {}, {}, [], [], [], "2026-12-27")
                 self.assertEqual((out / "admin/index.html").exists(), bool(client))
+                self.assertEqual(">관리자</a>" in (out / "index.html").read_text("utf-8"), bool(client))
             html = (out / "admin/index.html").read_text("utf-8")
             self.assertIn('content="noindex"', html)
             self.assertNotIn("gtag(", html)
-            self.assertNotIn("/admin/", (out / "sitemap.xml").read_text("utf-8") + (out / "index.html").read_text("utf-8"))
+            self.assertNotIn("/admin/", (out / "sitemap.xml").read_text("utf-8"))
 
     def test_season_window(self):
         from ssau.build import in_window, next_open, guide_keywords
